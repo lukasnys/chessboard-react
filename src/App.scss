@@ -55,12 +55,12 @@
     }
 }
 
-// Create classes for tile offsets
+// Create classes for tile offsets (rank 8 at the top, so white plays from the bottom)
 $cols: 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h';
 @for $row from 1 through 8 {
     @for $col from 1 through length($cols) {
         .#{nth($cols,$col)}#{$row} {
-            transform: translate(($col - 1) * 100%, ($row - 1) * 100%);
+            transform: translate(($col - 1) * 100%, (8 - $row) * 100%);
         }
     }
 }

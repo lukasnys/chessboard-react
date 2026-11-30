@@ -143,12 +143,12 @@ function App() {
     <div className="App">
       <div className="chessboard">
         {/* PIECES AND BOARD */}
-        {ROWS.map((row, i) =>
-          <div key={i} className="row">
+        {[...ROWS].reverse().map((row) =>
+          <div key={row} className="row">
             {COLS.map((col, j) => {
               const position = col + row;
               const piece = pieces.find(p => p.position === position);
-              return <div key={j} onClick={() => onSquareClicked(position)} className={`square ${(i + j) % 2 ? '' : 'square-dark'} ${piece ? piece.getImageClassName() : ""}`} >
+              return <div key={j} onClick={() => onSquareClicked(position)} className={`square ${(row + j) % 2 ? 'square-dark' : ''} ${piece ? piece.getImageClassName() : ""}`} >
                 {col}{row}
               </div>
             })}
@@ -166,7 +166,7 @@ function App() {
         {/* PROMOTION WINDOW */}
         {
           promotingPiece && 
-          <div className="promotion-window" style={{ flexDirection: promotingPiece.isWhite ? 'column-reverse' : 'column' ,transform: `translate(${COLS.indexOf(promotingPiece.position[0]) * 100}%, ${promotingPiece.isWhite ? 100 : 0}%)`}}>
+          <div className="promotion-window" style={{ flexDirection: promotingPiece.isWhite ? 'column' : 'column-reverse', transform: `translate(${COLS.indexOf(promotingPiece.position[0]) * 100}%, ${promotingPiece.isWhite ? 0 : 100}%)`}}>
             {['q', 'n', 'r', 'b'].map(p => 
               <div key={p} onClick={() => promotePiece(p)} className={`${promotingPiece.isWhite ? "w" : "b"}${p}`}></div>
           )}

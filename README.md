@@ -2,7 +2,7 @@
 
 Two-player chess in the browser, built from scratch in React: no chess libraries, every rule implemented by hand.
 
-<!-- TODO: add the Netlify link once it's deployed -->
+**[Play it live](https://lnys-chessboard-react.netlify.app/)**
 
 ![Italian Game opening with the f3 knight selected and its legal moves highlighted](docs/screenshot.png)
 

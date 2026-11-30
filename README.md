@@ -1,70 +1,47 @@
-# Getting Started with Create React App
+# Chessboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Two-player chess in the browser, built from scratch in React: no chess libraries, every rule implemented by hand.
 
-## Available Scripts
+<!-- TODO: add the Netlify link once it's deployed -->
 
-In the project directory, you can run:
+![Italian Game opening with the f3 knight selected and its legal moves highlighted](docs/screenshot.png)
 
-### `npm start`
+**Status:** playable but unfinished. A side project from September 2022 (54 commits over about a week). Updated in 2026 with board orientation and sizing fixes and a deployment setup.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## What works
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- **Legal moves for every piece**, shown as hints when you select a piece. Moves that would leave your own king in check are filtered out, so pinned pieces can't move off the pin.
+- **Castling**, both sides. It's only allowed if neither the king nor that rook has moved, the squares between them are empty, and the king isn't in check, doesn't pass through check and doesn't land in check.
+- **En passant**. Each pawn records the move number of its double step, so the capture is only offered on the very next move.
+- **Promotion** with a picker for queen, knight, rook or bishop. Clicking anywhere else cancels the move.
+- **Checkmate detection.**
+- **A parser for standard algebraic notation (SAN)**: piece moves, captures, file disambiguation (`Nbd2`), castling (`O-O`, `O-O-O`), promotion (`gxh8=N`) and check or mate markers. It drives an auto-play mode that replays a game move by move. It's switched off in `App.js`, with sample games in comments.
 
-### `npm test`
+## How it's built
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **One class per piece** (`Pawn`, `Knight`, `Bishop`, `Rook`, `Queen`, `King`), all extending `Piece`. Sliding pieces share one helper that walks outward in a list of directions until it hits the edge or a piece. Bishops use the diagonals, rooks the straight lines, queens both, and kings both with a distance of one.
+- **`Chessboard` holds the rules that need the whole board**: making a move (including castling and en passant), check and checkmate detection, promotion and the SAN parser. React state holds the array of pieces, and most moves return a new array of cloned pieces.
+- **Pseudo-legal moves first, then filtered.** Each piece generates its moves without worrying about check. The board then plays each move on a copy and throws away any that leave the king attacked. It's the classic, simple approach.
+- **Rendering is plain React and SCSS.** Pieces are background images on squares. Move hints and the promotion picker are absolutely positioned with SCSS-generated classes per square (`.e4`, `.f7`…).
 
-### `npm run build`
+## Not done yet
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **End of game.** Checkmate is detected, but the board just resets, with no message. There's also no indicator of whose turn it is.
+- **Draws.** Stalemate, threefold repetition, the 50-move rule and insufficient material aren't implemented.
+- **Move list.** There's a start on generating notation from moves (`getMoveNotation`), but not for castling, check or disambiguation.
+- **Promotion in auto-play.** When a replayed game promotes, the pawn isn't removed (see the TODO in `App.js`).
+- **Rank disambiguation in the SAN parser.** `R1e2` doesn't parse yet: the rank is compared as a string against the numeric `ROWS`.
+- **Tests.** The rules engine has no unit tests. It's the part that would benefit most, for example with perft-style move counts or replaying known games with the SAN parser.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Tech stack
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+React 18 · Sass · Create React App
 
-### `npm run eject`
+## Run it
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+npm install
+npm start      # http://localhost:3000
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Node 20 (see `.nvmrc`). The repo includes a `netlify.toml` for deploying the static build.

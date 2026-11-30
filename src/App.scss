@@ -1,5 +1,22 @@
+.App {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background-color: #302e2b;
+}
+
 .chessboard {
     position: relative;
+    width: min(100%, 85vh, 720px);
+    border-radius: .25rem;
+    overflow: hidden;
+    box-shadow: rgba(0, 0, 0, 0.4) 0 8px 24px;
+    user-select: none;
 }
 
 .row {
@@ -9,8 +26,13 @@
 .square {
     width: calc(100% / 8);
     aspect-ratio: 1;
+    box-sizing: border-box;
+    padding: 2px 4px;
+    font-size: .65rem;
+    color: rgba(0, 0, 0, .3);
     background-color: #eeeed2;
     background-size: contain;
+    cursor: pointer;
 }
 
 .square-dark {
